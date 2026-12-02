@@ -1,5 +1,5 @@
 # Halo Competition submission: Teger Qwen3-4B LoRA phishing detector (ft-hf).
-# final_review is false until the public writeup URL and X post URL are filled in.
+# final_review is false until the X post URL is filled in (writeup Space is public).
 # Flip it to true in the last push after those are live (see SUBMISSION.md).
 
 schema: 1
@@ -70,7 +70,7 @@ finetune:
   post: ""
 
 partner:
-  used: "Modal for Halo 1.3.0 training and held-out eval on 1x H100; Firecrawl to read public phishing advisories when writing a few grounded synthetics."
+  used: "Modal for Halo 1.3.0 training and held-out eval on 1x H100; Firecrawl to read public phishing advisories when writing a few grounded synthetics; OpenRouter Llama 3.3 70B and OpenAI gpt-4.1 to write and verify an eval-only harder test."
   url: "https://huggingface.co/duke01/teger-qwen3-4b-phishing-lora"
   video: ""
 
@@ -83,16 +83,15 @@ builds_on:
   - "darkknight25/phishing_benign_email_dataset (https://huggingface.co/datasets/darkknight25/phishing_benign_email_dataset)"
   - "databricks/databricks-dolly-15k (https://huggingface.co/datasets/databricks/databricks-dolly-15k)"
   - "Halo / whitehalo 1.3.0 (https://github.com/whitecircle/halo/tree/competition)"
-writeup: ""
+writeup: "https://huggingface.co/spaces/duke01/teger-halo-writeup"
 artifacts: []
 agents:
   - {name: "Grok Bot", model: "Grok Bot"}
 notes: >
-  final_review is left false in this commit because the public writeup
-  (HF Space or Lovable) and the required X post for a post-training
-  final submission are drafted only and not yet published. After those
-  URLs exist, set writeup, finetune.post, and final_review: true, and
-  push once. Eval repeats=1 (greedy); a 3-seed greedy loop would be
+  final_review is left false in this commit because the required X post
+  URL is not live yet (draft only, not posted). The public writeup Space
+  is https://huggingface.co/spaces/duke01/teger-halo-writeup. After the
+  X post URL exists, set finetune.post and final_review: true, and push once. Eval repeats=1 (greedy); a 3-seed greedy loop would be
   identical, so we report bootstrap 95% CIs instead of switching to
   sampling. The public dataset excludes 10 advisory-grounded rows
   (adv-0011..adv-0020) whose source-page licence was not verified; the
@@ -101,10 +100,13 @@ notes: >
   this submission checkout (teger-ft/ is not present at official
   base_commit). A public-artifact judge-path rerun (1x H100, Halo 1.3.0) produced
   three identical n=32 greedy smokes and original-test F1 0.9749 vs
-  the volume-eval 0.9753 (delta 0.0004, inside the CI). Modal metered
-  spend after that job was about $28.78 (billed $0.00 on partner
-  credits; about $2.48 of the total was this rerun). We did not use
-  Hugging Face Jobs.
+  the volume-eval 0.9753 (delta 0.0004, inside the CI). Modal metered spend after the later ood_hard eval was $30.17
+  (billed $0.00 on partner credits). We did not use Hugging Face Jobs.
+  An eval-only ood_hard split (n=532; modern, African-context,
+  non-English, and autonomous-agent intrusion / log slices) is on
+  duke01/teger-phishing-r3. R3 overall F1 0.840 [0.809, 0.868] vs
+  zero-shot 0.774, but benign FPR 0.493 [0.426, 0.561]. Agent-intrusion
+  F1 is 0.885 [0.812, 0.945]. No retraining was run.
 limitations: >
   Weak labels on the large public corpora are imperfect; some near-duplicate
   templates have conflicting binary labels. Exact and template-key overlap
@@ -124,11 +126,17 @@ limitations: >
   GSM8K+ARC-Easy check R3 scores 79/90 vs 82/90 for the base. Eval is
   a single greedy pass; we do not report calibration. The public dataset
   omits 10 licence-unverified rows that were in training, so a public
-  retrain is not byte-identical. English-centric; we did not use an
-  African smishing set because its Hub licence is "other". A 400-item
-  Apache-2.0 SpamAssassin OOD sample (near-dups dropped) is an easy
-  vintage ham/spam shift test: R3 F1 0.970 [0.952, 0.986] ties TF-IDF
-  0.970 and beats zero-shot 0.899 [0.867, 0.928]. Not a mail-security
-  gateway. Do not use it to write phishing or exploits.
+  retrain is not byte-identical. A 400-item Apache-2.0 SpamAssassin OOD sample (near-dups dropped)
+  is an easy vintage ham/spam shift test: R3 F1 0.970 [0.952, 0.986]
+  ties TF-IDF 0.970 and beats zero-shot 0.899 [0.867, 0.928]. A later
+  eval-only ood_hard set (n=532; modern, African-context, non-English,
+  and autonomous-agent intrusion / logs) shows R3 overall F1 0.840
+  [0.809, 0.868] but benign FPR 0.493 [0.426, 0.561], especially on
+  official-looking African and non-English bank/OTP alerts (African and
+  non-English F1 CIs overlap zero-shot). Agent-intrusion F1 is 0.885
+  [0.812, 0.945]. The 2026 log-channel tactics were not in R3 training.
+  We did not retrain. Not a mail-security gateway. Do not use it to
+  write phishing or exploits.
+
 extra:
   model: "Qwen/Qwen3-4B-Instruct-2507"

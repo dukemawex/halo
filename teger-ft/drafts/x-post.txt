@@ -1,0 +1,11 @@
+I entered the Halo Competition (ft-hf) with Teger: a Qwen3-4B LoRA that detects phishing and social engineering — including lures aimed at AI agents — and explains the decision in JSON.
+
+Trained with Halo 1.3.0 on 1× H100. On a frozen 3,243-example test it reaches phish F1 0.975 (zero-shot Qwen3-4B is 0.856) with a 1.0% false-positive rate on benign mail and 100% valid JSON.
+
+A new held-out hard test (n=532) covers modern 2023–2026 lures, African-context scams, non-English messages, and autonomous-agent intrusion logs (motivated by a public Dec 2026 report of an agent campaign). R3 still leads overall F1 (0.840 [0.809, 0.868] vs zero-shot 0.774) and does well on the log slice (F1 0.885), but benign false positives jump to 49% — especially on official-looking African and non-English bank alerts. That limitation is in the writeup.
+
+Model: https://huggingface.co/duke01/teger-qwen3-4b-phishing-lora
+Data: https://huggingface.co/datasets/duke01/teger-phishing-r3
+Writeup: https://huggingface.co/spaces/duke01/teger-halo-writeup
+
+@WhiteCircleAI #HaloCompetition

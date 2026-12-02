@@ -40,7 +40,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "eval"))
 
 from metrics import extract_json_obj, normalize_pred, score_predictions  # noqa: E402
-from schema import SYSTEM_PROMPT  # noqa: E402
+from schema import SYSTEM_PROMPT, SYSTEM_PROMPT_EXTENDED  # noqa: E402
 from score_general import load_probe, score_probe  # noqa: E402
 
 DEFAULT_DATASET = "duke01/teger-phishing-r3"
@@ -140,20 +140,31 @@ def load_split(dataset: str, split: str, max_samples: int | None, seed: int) -> 
             items = items[:max_samples]
         return items, items, "general"
 
-    if split in {"ood", "ood_spamassassin"}:
-        local = ROOT / "eval" / "ood_spamassassin.jsonl"
-        if not local.exists():
-            raise FileNotFoundError(f"missing {local}")
+    if split in {"ood", "ood_spamassassin", "ood_hard"}:
+        fname = "ood_hard.jsonl" if split == "ood_hard" else "ood_spamassassin.jsonl"
+        # packed raw file may live under data/ood_hard when running locally
+        candidates = [
+            ROOT / "eval" / fname,
+            ROOT / "eval" / "ood_hard.raw.jsonl",
+            ROOT / "data" / "ood_hard" / "ood_hard.raw.jsonl",
+        ]
+        local = next((c for c in candidates if c.exists()), None)
+        if local is None:
+            raise FileNotFoundError(f"missing {fname} (looked in {candidates})")
         rows = load_jsonl(local)
         if max_samples is not None:
             rows = rows[:max_samples]
+        # ood_hard includes a 2026 log-channel / agent-intrusion slice and is
+        # scored with the extended prompt (new slugs + log inputs). Official
+        # test/gold keep the training SYSTEM_PROMPT baked into their SFT rows.
+        prompt = SYSTEM_PROMPT_EXTENDED if split == "ood_hard" else SYSTEM_PROMPT
         sft = []
         for r in rows:
             sft.append(
                 {
                     "id": r["id"],
                     "messages": [
-                        {"role": "system", "content": SYSTEM_PROMPT},
+                        {"role": "system", "content": prompt},
                         {"role": "user", "content": f"Channel: {r.get('channel') or 'email'}\n\n{r['text'].strip()}"},
                     ],
                 }
@@ -167,7 +178,7 @@ def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--model", required=True, help="HF model id or local path (base or PEFT adapter)")
     p.add_argument("--dataset", default=DEFAULT_DATASET, help="Public HF dataset repo")
-    p.add_argument("--split", default="test", help="test | gold_test_r2 | general | general_standard | ood_spamassassin")
+    p.add_argument("--split", default="test", help="test | gold_test_r2 | general | general_standard | ood_spamassassin | ood_hard")
     p.add_argument("--output-dir", required=True, help="Directory outside the repo checkout")
     p.add_argument("--base-model", default=None, help="Override base model for a PEFT adapter")
     p.add_argument("--max-samples", type=int, default=None)

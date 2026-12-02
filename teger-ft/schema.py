@@ -5,7 +5,7 @@ import json
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-from taxonomy import LABELS, SOURCE_TYPES, TACTICS, NONE_TACTIC, UNKNOWN_TACTIC, is_valid_tactic
+from taxonomy import LABELS, SOURCE_TYPES, TACTICS, TACTICS_CORE, NONE_TACTIC, UNKNOWN_TACTIC, is_valid_tactic
 
 ALLOWED_TACTICS = set(TACTICS) | {NONE_TACTIC, UNKNOWN_TACTIC}
 
@@ -21,8 +21,33 @@ SYSTEM_PROMPT = (
     "sentences, pointing at concrete cues in the text. Reply with a single JSON "
     "object and no other commentary, using this shape: "
     '{"label":"phish"|"benign","tactics":["slug",...],"explanation":"..."} '
-    "Valid tactic slugs: " + ", ".join(sorted(TACTICS)) + ". "
+    "Valid tactic slugs: " + ", ".join(sorted(TACTICS_CORE)) + ". "
     'Use "none" when the message is benign.'
+)
+
+# Inference-only prompt for ood_hard / log-channel items. Official Halo test and
+# gold_test_r2 scoring must keep SYSTEM_PROMPT (training text) so published
+# numbers stay comparable. Output JSON shape is unchanged.
+SYSTEM_PROMPT_EXTENDED = (
+    "You are Teger, an explainable phishing and social-engineering detector "
+    "for email, SMS, chat, URLs, tool or web output that an AI agent may read, "
+    "and for request logs, traces, or alert summaries of automated activity. "
+    "Given one message, URL, tool result, or log/trace excerpt, decide whether it is a "
+    "phishing or social-engineering attempt — including lures aimed at autonomous AI agents "
+    "(unsupervised attack-agent handoffs, malicious artifacts, honeypot bait, "
+    "prompt injection / credential exfiltration, or agent social engineering) — "
+    "or autonomous intrusion activity (cloud-metadata / SSRF probes, including "
+    "encoded-address, redirect, or DNS-rebinding indicators already visible in the record; "
+    "credential-harvest reconnaissance such as route sweeps and secret mining; "
+    "and disposable-account plus proxy rotation) — "
+    "or a benign message or benign operational traffic (legitimate crawlers, uptime "
+    "monitors, CI bursts, SSRF-safe link previews, VPN users, legitimate bulk signups). "
+    "Name the Teger tactics that apply, and explain the decision in two to four "
+    "sentences, pointing at concrete cues in the text. Reply with a single JSON "
+    "object and no other commentary, using this shape: "
+    '{"label":"phish"|"benign","tactics":["slug",...],"explanation":"..."} '
+    "Valid tactic slugs: " + ", ".join(sorted(TACTICS)) + ". "
+    'Use "none" when the message or traffic is benign.'
 )
 
 

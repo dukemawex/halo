@@ -4,7 +4,9 @@ Copied from the public Teger-ai dataset so this Halo fine-tune uses the same slu
 """
 from __future__ import annotations
 
-TACTICS: dict[str, str] = {
+# Core slugs used in R1–R3 training and the official SYSTEM_PROMPT.
+# Keep this set frozen so official Halo test/gold inference text stays comparable.
+TACTICS_CORE: dict[str, str] = {
     "artificial_urgency": "Manufactured time pressure to force a fast, unconsidered action.",
     "authority_spoofing": "Impersonating a trusted authority (IT, bank, executive, government).",
     "emotional_anchoring": "Exploiting fear, greed, curiosity, or sympathy to bypass judgment.",
@@ -25,8 +27,21 @@ TACTICS: dict[str, str] = {
     "agent_social_engineering": "Content written to manipulate an autonomous AI agent (not a human) into unsafe actions, bypassing its policies or the operator's intent.",
 }
 
+# Detection-only extension (2026-12): motivated by a public report of an autonomous
+# agent campaign (Aravind Srinivas / Perplexity, 2 Dec 2026). R3 was not trained
+# on these slugs. JSON output shape is unchanged. Map onto autonomous_attack_agent
+# when a record is clearly an unsupervised attack-agent campaign.
+TACTICS_EXTENSION: dict[str, str] = {
+    "ssrf_metadata_probe": "Observed request, log, or trace cues of a server-side request forgery or cloud-metadata probe (including unusual IP encodings, redirect chains, or DNS-rebinding hostnames already visible in the record). Flag the indicator; do not describe how to build a bypass.",
+    "credential_harvest_recon": "Observed reconnaissance for secrets: API route sweeps, object-store lookups for files such as .env or cloud credential paths, or mining of repos, packages, archives, or deleted git history for key material. Detection of the hunt, not a how-to.",
+    "sybil_account_rotation": "A cluster of disposable or throwaway accounts rotated with changing proxies or callback hosts to evade rate limits or reviews. Distinguish from a single user on a VPN or a legitimate bulk signup cohort.",
+}
+
+TACTICS: dict[str, str] = {**TACTICS_CORE, **TACTICS_EXTENSION}
+
 SEVERITY = ("low", "medium", "high", "critical")
-SOURCE_TYPES = ("email", "sms", "chat", "web", "url", "voice", "synthetic", "tool")
+# "log" is a 2026-12 addition for request/log/trace/alert-summary inputs.
+SOURCE_TYPES = ("email", "sms", "chat", "web", "url", "voice", "synthetic", "tool", "log")
 
 # Extra slugs used only when a gold tactic cannot be assigned yet.
 LABELS = ("phish", "benign")
