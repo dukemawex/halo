@@ -1,0 +1,11 @@
+{
+  "seed": 42,
+  "source": "bvk/SpamAssassin-spam",
+  "license": "Apache-2.0",
+  "n": 400,
+  "n_phish": 200,
+  "n_benign": 200,
+  "dropped_char_cosine_ge_0.95": 1995,
+  "target_per_class": 200,
+  "note": "Vintage ham/spam (early 2000s), not modern phishing. Used as a licence-clean, different-source distribution-shift test after dropping near-duplicates of R3 train. Spam is mapped to the phish label, which is an approximation."
+}

@@ -28,7 +28,7 @@ description: >
 base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 
 run:
-  command: "python teger-ft/eval/compile_r3_report.py"
+  command: "python teger-ft/eval/run_judge_eval.py --model duke01/teger-qwen3-4b-phishing-lora --dataset duke01/teger-phishing-r3 --split test --max-samples 32 --output-dir /tmp/teger-smoke"
   config: "teger-ft/configs/sft-qwen3-4b-lora-r3.yaml"
   gpus: 1
   hardware: "H100"
@@ -41,7 +41,7 @@ result:
   value: 0.9753
   repeats: 1
   seed: 42
-  conditions: "1x H100, greedy decoding (do_sample=false), max_new_tokens=768, base Qwen/Qwen3-4B-Instruct-2507; baseline is the untuned base model (zero-shot). Dataset-build seed is 42. The Halo trainer run did not set an extra RNG seed beyond the official recipe. Eval was a single greedy pass, not 3 seeds."
+  conditions: "1x H100, greedy decoding (do_sample=false), max_new_tokens=768, base Qwen/Qwen3-4B-Instruct-2507; baseline is the untuned base model (zero-shot). Dataset-build seed is 42. The Halo trainer run did not set an extra RNG seed beyond the official recipe. Eval was a single greedy pass. Under greedy decode, a 3-seed loop would be identical, so repeats=1; uncertainty is reported as bootstrap 95% CIs (2000 resamples, seed 42): original-test phish F1 0.9753 [0.9692, 0.9813] vs zero-shot 0.8563 [0.8427, 0.8701] vs R1 0.9695 [0.9628, 0.9760]. After dropping 259 near-duplicate test items (char cosine >= 0.95 vs train), R3 F1 is 0.9738 [0.9669, 0.9802] on n=2984."
   points:
     - {label: "original test phish F1, n=3243", baseline: 0.8563, value: 0.9753}
     - {label: "original test benign FPR", baseline: 0.1662, value: 0.0103}
@@ -65,7 +65,7 @@ finetune:
   dataset_code: "teger-ft/scripts/build_dataset_r3.py"
   generated_with:
     - "openai: gpt-4.1-mini"
-  eval_command: "python teger-ft/eval/compile_r3_report.py"
+  eval_command: "python teger-ft/eval/run_judge_eval.py --model duke01/teger-qwen3-4b-phishing-lora --dataset duke01/teger-phishing-r3 --split test --output-dir /tmp/teger-eval"
   eval_data: "duke01/teger-phishing-r3"
   post: ""
 
@@ -92,18 +92,43 @@ notes: >
   (HF Space or Lovable) and the required X post for a post-training
   final submission are drafted only and not yet published. After those
   URLs exist, set writeup, finetune.post, and final_review: true, and
-  push once. Eval repeats=1 (greedy); we did not run 3 seeds. The public
-  dataset excludes 10 advisory-grounded rows (adv-0011..adv-0020) whose
-  source-page licence was not verified; the released adapter was trained
-  with those 10 still included (10/15920 SFT rows). Modal metered spend
-  for this project was about $26.30 (billed $0.00 on partner credits).
-  We did not use Hugging Face Jobs.
+  push once. Eval repeats=1 (greedy); a 3-seed greedy loop would be
+  identical, so we report bootstrap 95% CIs instead of switching to
+  sampling. The public dataset excludes 10 advisory-grounded rows
+  (adv-0011..adv-0020) whose source-page licence was not verified; the
+  released adapter was trained with those 10 still included (10/15920
+  SFT rows). run.command and finetune.eval_command must be run from
+  this submission checkout (teger-ft/ is not present at official
+  base_commit). A public-artifact judge-path rerun (1x H100, Halo 1.3.0) produced
+  three identical n=32 greedy smokes and original-test F1 0.9749 vs
+  the volume-eval 0.9753 (delta 0.0004, inside the CI). Modal metered
+  spend after that job was about $28.78 (billed $0.00 on partner
+  credits; about $2.48 of the total was this rerun). We did not use
+  Hugging Face Jobs.
 limitations: >
-  Weak labels on the large public corpora are imperfect; a few near-duplicate
-  templates have conflicting binary labels. gold_test_r2 benign FPR is 2/24,
-  higher than the earlier LoRA. Agent-threat support on the original test is
-  small. The general probe is 25 items and the base model scores 24/25 versus
-  23/25 for this adapter. English-centric. Not a mail-security gateway.
-  Do not use it to write phishing or exploits.
+  Weak labels on the large public corpora are imperfect; some near-duplicate
+  templates have conflicting binary labels. Exact and template-key overlap
+  between R3 train and both test splits is zero, but 259/3243 original-test
+  items have char 3-5gram cosine >= 0.95 vs a train template (40 at >= 0.99,
+  1 at >= 1.0). Clean-subset F1 is 0.9738 [0.9669, 0.9802] on n=2984; the
+  ranking vs zero-shot and TF-IDF is unchanged. gold_test_r2 has no text
+  near-duplicates in train (max char cosine 0.59) but was written by the
+  same gpt-4.1-mini pipeline as the gold train, so it is same-author /
+  in-generator-distribution, not an independent real-world test. Its benign
+  FPR is 2/24 (0.083 [0.000, 0.211]). R3 vs R1 original-test F1 CIs overlap
+  (0.975 [0.969, 0.981] vs 0.969 [0.963, 0.976]); R3 vs zero-shot does not.
+  On gold_test_r2, F1 vs zero-shot CIs overlap, while tactic-set micro-F1
+  does not (0.789 [0.740, 0.836] vs 0.377 [0.332, 0.422]). Agent-threat
+  support on the original test is only 9 items. The 25-item general probe
+  has the base model one point ahead (24/25 vs 23/25); on a 90-item
+  GSM8K+ARC-Easy check R3 scores 79/90 vs 82/90 for the base. Eval is
+  a single greedy pass; we do not report calibration. The public dataset
+  omits 10 licence-unverified rows that were in training, so a public
+  retrain is not byte-identical. English-centric; we did not use an
+  African smishing set because its Hub licence is "other". A 400-item
+  Apache-2.0 SpamAssassin OOD sample (near-dups dropped) is an easy
+  vintage ham/spam shift test: R3 F1 0.970 [0.952, 0.986] ties TF-IDF
+  0.970 and beats zero-shot 0.899 [0.867, 0.928]. Not a mail-security
+  gateway. Do not use it to write phishing or exploits.
 extra:
   model: "Qwen/Qwen3-4B-Instruct-2507"

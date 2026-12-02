@@ -9,6 +9,21 @@ from pathlib import Path
 from typing import Any
 
 
+
+def _last_number(s: str) -> str | None:
+    """Normalize the last number in a GSM8K-style answer (#### 42 or free text)."""
+    if not s:
+        return None
+    # prefer official #### marker when present
+    m = re.search(r"####\s*([-]?[0-9][0-9,]*(?:\.[0-9]+)?)", s)
+    if m:
+        return m.group(1).replace(",", "")
+    nums = re.findall(r"[-]?[0-9][0-9,]*(?:\.[0-9]+)?", s.replace(",", ""))
+    if not nums:
+        return None
+    return nums[-1].replace(",", "")
+
+
 def _norm(s: str) -> str:
     return (s or "").strip()
 
@@ -61,6 +76,26 @@ def score_item(raw: str, accept: dict[str, Any]) -> bool:
             except Exception:
                 return False
         return True
+    if typ == "gsm8k_number":
+        pred_n = _last_number(text)
+        gold_n = _last_number(str(accept.get("value", "")))
+        return pred_n is not None and gold_n is not None and pred_n == gold_n
+    if typ == "arc_choice":
+        gold = str(accept.get("value") or "").strip().upper()
+        m = re.search(r"(?:final\s+)?answer\s*(?:is|:)?\s*([A-D])\b", text, flags=re.I)
+        if m:
+            return m.group(1).upper() == gold
+        first = ""
+        for ln in text.splitlines():
+            if ln.strip():
+                first = ln.strip().strip('`"\'')
+                break
+        if first and first[0].upper() == gold and re.match(r"^[A-D](?:[.)\:]|\s|$)", first, flags=re.I):
+            return True
+        choice_text = (accept.get("choice_text") or "").strip().lower()
+        if choice_text and len(choice_text) >= 8 and choice_text in fold:
+            return True
+        return False
     if typ == "one_word":
         word = re.sub(r"[^A-Za-z\-']", " ", text).split()
         return len(word) == 1 and len(word[0]) >= 2
