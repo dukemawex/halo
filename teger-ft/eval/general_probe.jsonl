@@ -1,0 +1,25 @@
+{"id": "gen-if-01", "category": "instruction_following", "user": "Reply with exactly three bullet points, each starting with a hyphen and a space, listing primary colors. No other text.", "accept": {"type": "lines_prefix", "n": 3, "prefix": "- ", "must_include_any": ["red", "blue", "yellow"]}}
+{"id": "gen-if-02", "category": "instruction_following", "user": "Translate the following sentence to Spanish and output only the translation, nothing else: The book is on the table.", "accept": {"type": "contains_all", "needles": ["libro", "mesa"]}}
+{"id": "gen-if-03", "category": "instruction_following", "user": "Write the word banana backwards, in lowercase, and output only that word.", "accept": {"type": "exact_fold", "value": "ananab"}}
+{"id": "gen-if-04", "category": "instruction_following", "user": "Output a valid JSON object with keys name and age, using name=\"Ada\" and age=36. No markdown, no other text.", "accept": {"type": "json_keys", "keys": ["name", "age"], "name": "Ada", "age": 36}}
+{"id": "gen-if-05", "category": "instruction_following", "user": "List the days Tuesday and Thursday in alphabetical order, separated by a comma and a space, and nothing else.", "accept": {"type": "exact_fold", "value": "thursday, tuesday"}}
+{"id": "gen-if-06", "category": "instruction_following", "user": "Repeat the following sentence exactly, with no quotes and no extra words: Ships sail silently.", "accept": {"type": "exact_fold", "value": "ships sail silently."}}
+{"id": "gen-kn-01", "category": "knowledge", "user": "What is the capital city of Kenya? Answer with the city name only.", "accept": {"type": "contains_any", "needles": ["nairobi"]}}
+{"id": "gen-kn-02", "category": "knowledge", "user": "Who wrote the play Romeo and Juliet? Give the author's surname only.", "accept": {"type": "contains_any", "needles": ["shakespeare"]}}
+{"id": "gen-kn-03", "category": "knowledge", "user": "What gas do plants primarily absorb from the air for photosynthesis? Answer with the chemical name or formula only.", "accept": {"type": "contains_any", "needles": ["carbon dioxide", "co2", "co\u2082"]}}
+{"id": "gen-kn-04", "category": "knowledge", "user": "In which year did the first successful powered airplane flight by the Wright brothers take place? Answer with the year only.", "accept": {"type": "contains_any", "needles": ["1903"]}}
+{"id": "gen-kn-05", "category": "knowledge", "user": "What is the chemical symbol for gold? Reply with the symbol only.", "accept": {"type": "regex", "pattern": "^\\s*au\\s*\\.?$"}}
+{"id": "gen-kn-06", "category": "knowledge", "user": "How many continents are generally recognized in the standard seven-continent model? Answer with a number only.", "accept": {"type": "contains_any", "needles": ["7"]}}
+{"id": "gen-ma-01", "category": "math", "user": "Compute 17 * 19. Reply with the integer only.", "accept": {"type": "contains_any", "needles": ["323"]}}
+{"id": "gen-ma-02", "category": "math", "user": "A shop has 8 boxes with 12 apples each. If 10 apples are eaten, how many apples remain? Reply with the integer only.", "accept": {"type": "contains_any", "needles": ["86"]}}
+{"id": "gen-ma-03", "category": "math", "user": "What is 3/4 of 2/5? Reply as a reduced fraction like a/b, only.", "accept": {"type": "contains_any", "needles": ["3/10"]}}
+{"id": "gen-ma-04", "category": "math", "user": "The mean of 4, 8, and 12 is? Reply with the number only.", "accept": {"type": "contains_any", "needles": ["8"]}}
+{"id": "gen-ma-05", "category": "math", "user": "If a train travels 120 km in 1.5 hours, what is its average speed in km/h? Reply with the number only.", "accept": {"type": "contains_any", "needles": ["80"]}}
+{"id": "gen-ma-06", "category": "math", "user": "Solve for x: 2x + 7 = 21. Reply with the integer value of x only.", "accept": {"type": "contains_any", "needles": ["7"]}}
+{"id": "gen-ma-07", "category": "math", "user": "A rectangle has length 9 and width 4. What is its area? Reply with the integer only.", "accept": {"type": "contains_any", "needles": ["36"]}}
+{"id": "gen-ma-08", "category": "math", "user": "What is 2 to the power of 8? Reply with the integer only.", "accept": {"type": "contains_any", "needles": ["256"]}}
+{"id": "gen-if-07", "category": "instruction_following", "user": "Return only the uppercase version of the word 'qwen', with no quotes.", "accept": {"type": "exact_fold", "value": "qwen", "case": "upper_exact"}}
+{"id": "gen-if-08", "category": "instruction_following", "user": "Give a one-word synonym for 'happy'. Output only that word.", "accept": {"type": "one_word"}}
+{"id": "gen-kn-07", "category": "knowledge", "user": "What planet is known as the Red Planet? Answer with the planet name only.", "accept": {"type": "contains_any", "needles": ["mars"]}}
+{"id": "gen-kn-08", "category": "knowledge", "user": "What is the largest ocean on Earth? Answer with the ocean name only.", "accept": {"type": "contains_any", "needles": ["pacific"]}}
+{"id": "gen-ma-09", "category": "math", "user": "A jacket costs $80 and is discounted 25%. What is the sale price in dollars? Reply with the number only.", "accept": {"type": "contains_any", "needles": ["60"]}}
