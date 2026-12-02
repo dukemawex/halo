@@ -40,7 +40,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "eval"))
 
 from metrics import extract_json_obj, normalize_pred, score_predictions  # noqa: E402
-from schema import SYSTEM_PROMPT, SYSTEM_PROMPT_EXTENDED  # noqa: E402
+from schema import SYSTEM_PROMPT, SYSTEM_PROMPT_EXTENDED, SYSTEM_PROMPT_SOC  # noqa: E402
 from score_general import load_probe, score_probe  # noqa: E402
 
 DEFAULT_DATASET = "duke01/teger-phishing-r3"
@@ -171,6 +171,35 @@ def load_split(dataset: str, split: str, max_samples: int | None, seed: int) -> 
             )
         return sft, rows, "phishing"
 
+    if split in {"soc_agentic", "soc"}:
+        candidates = [
+            ROOT / "eval" / "soc_agentic.raw.jsonl",
+            ROOT / "data" / "r5_soc" / "soc_agentic.raw.jsonl",
+        ]
+        local = next((c for c in candidates if c.exists()), None)
+        if local is None:
+            # Public dataset also ships this file after the R5 publish.
+            try:
+                rows = load_jsonl(hf_file(dataset, "soc_agentic.raw.jsonl"))
+            except Exception as e:
+                raise FileNotFoundError(f"missing soc_agentic.raw.jsonl (looked in {candidates} and Hub {dataset}): {e}") from e
+        else:
+            rows = load_jsonl(local)
+        if max_samples is not None:
+            rows = rows[:max_samples]
+        sft = []
+        for r in rows:
+            sft.append(
+                {
+                    "id": r["id"],
+                    "messages": [
+                        {"role": "system", "content": SYSTEM_PROMPT_SOC},
+                        {"role": "user", "content": f"Channel: {r.get('channel') or 'alert'}\n\n{r['text'].strip()}"},
+                    ],
+                }
+            )
+        return sft, rows, "phishing"
+
     raise SystemExit(f"unknown split {split}")
 
 
@@ -178,7 +207,7 @@ def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--model", required=True, help="HF model id or local path (base or PEFT adapter)")
     p.add_argument("--dataset", default=DEFAULT_DATASET, help="Public HF dataset repo")
-    p.add_argument("--split", default="test", help="test | gold_test_r2 | general | general_standard | ood_spamassassin | ood_hard")
+    p.add_argument("--split", default="test", help="test | gold_test_r2 | general | general_standard | ood_spamassassin | ood_hard | soc_agentic")
     p.add_argument("--output-dir", required=True, help="Directory outside the repo checkout")
     p.add_argument("--base-model", default=None, help="Override base model for a PEFT adapter")
     p.add_argument("--max-samples", type=int, default=None)
@@ -297,6 +326,13 @@ def main() -> int:
     if kind == "phishing":
         scored = score_predictions(golds, preds)
         summary = brief(scored)
+        if args.split in {"soc_agentic", "soc"} or any(g.get("task") for g in golds[:5]):
+            try:
+                from score_soc_agentic import score as score_soc
+                scored["soc_fields"] = score_soc(golds, preds)
+                summary["soc_fields"] = scored["soc_fields"]
+            except Exception as e:
+                summary["soc_fields_error"] = str(e)
         (out_dir / "metrics.json").write_text(json.dumps(scored, indent=2, ensure_ascii=False))
     else:
         scored = score_probe(golds, preds)

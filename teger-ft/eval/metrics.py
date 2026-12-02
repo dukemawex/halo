@@ -12,9 +12,10 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from taxonomy import LABELS, NONE_TACTIC, TACTICS, UNKNOWN_TACTIC  # noqa: E402
+from taxonomy import LABELS, NONE_TACTIC, TACTICS, TACTICS_ALL, UNKNOWN_TACTIC  # noqa: E402
 
-ALLOWED_TACTICS = set(TACTICS) | {NONE_TACTIC, UNKNOWN_TACTIC}
+# TACTICS_ALL includes optional SOC slugs used on soc_agentic; official test does not emit them.
+ALLOWED_TACTICS = set(TACTICS_ALL) | {NONE_TACTIC, UNKNOWN_TACTIC}
 AGENT_TACTICS = (
     "autonomous_attack_agent",
     "malicious_agent_artifact",
@@ -117,6 +118,15 @@ def normalize_pred(obj: dict[str, Any] | None, parse_status: str) -> dict[str, A
     out["explanation"] = explanation
     out["format_errors"] = errs
     out["format_valid"] = (parse_status == "ok" and not errs and label in LABELS)
+    # Optional SOC fields (ignored on official / core splits)
+    if isinstance(obj.get("task"), str):
+        out["task"] = obj.get("task")
+    if isinstance(obj.get("triage"), dict):
+        out["triage"] = obj.get("triage")
+    else:
+        flat = {k: obj[k] for k in ("door", "verdict", "severity", "needs_human_approval", "recommended_next_step", "evidence") if k in obj}
+        if flat:
+            out["triage"] = flat
     return out
 
 

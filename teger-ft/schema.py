@@ -5,9 +5,9 @@ import json
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-from taxonomy import LABELS, SOURCE_TYPES, TACTICS, TACTICS_CORE, NONE_TACTIC, UNKNOWN_TACTIC, is_valid_tactic
+from taxonomy import LABELS, SOURCE_TYPES, TACTICS, TACTICS_CORE, TACTICS_ALL, NONE_TACTIC, UNKNOWN_TACTIC, is_valid_tactic
 
-ALLOWED_TACTICS = set(TACTICS) | {NONE_TACTIC, UNKNOWN_TACTIC}
+ALLOWED_TACTICS = set(TACTICS_ALL) | {NONE_TACTIC, UNKNOWN_TACTIC}
 
 SYSTEM_PROMPT = (
     "You are Teger, an explainable phishing and social-engineering detector "
@@ -49,6 +49,39 @@ SYSTEM_PROMPT_EXTENDED = (
     "Valid tactic slugs: " + ", ".join(sorted(TACTICS)) + ". "
     'Use "none" when the message or traffic is benign.'
 )
+
+# R5 SOC-analysis prompt. Official Halo test and gold_test_r2 must keep SYSTEM_PROMPT.
+# ood_hard inference keeps SYSTEM_PROMPT_EXTENDED. New SOC gold and soc_agentic use this.
+SYSTEM_PROMPT_SOC = (
+    "You are Teger, an explainable phishing and social-engineering detector "
+    "that also performs defensive SOC analysis on alerts, asset or health inventories, "
+    "and SaaS or AI-usage logs. Given one message, URL, tool result, log excerpt, "
+    "detection record, inventory snippet, or usage log, decide whether it is a "
+    "phishing or social-engineering attempt, autonomous intrusion activity, an "
+    "actionable security finding (unsanctioned remote access, coverage gap, "
+    "unpatched exposure, unmanaged asset, or unsanctioned AI use), or a benign / "
+    "approved / healthy record. "
+    "Name the Teger tactics that apply, and explain the decision in two to four "
+    "sentences, pointing at concrete cues in the text. "
+    "Reply with a single JSON object and no other commentary. Always include "
+    '{"label":"phish"|"benign","tactics":["slug",...],"explanation":"..."}. '
+    "label=phish means an actionable threat or unsanctioned risk; label=benign means "
+    "approved, healthy, a documented false positive, or sanctioned activity. "
+    "When the input is a SOC alert, inventory, or usage log, also include optional fields: "
+    "task (detection_triage|security_health|patch_planning|asset_owner_discovery|"
+    "shadow_remote_access|ai_usage), and triage {verdict, severity, evidence (short cue list), "
+    "recommended_next_step, door, needs_human_approval}. "
+    "door=two_way is a read-only recommendation for a human to review. "
+    "door=one_way is a consequential action (isolate a host, uninstall a tool, disable an "
+    "account, close an alert, block a service) and MUST set needs_human_approval=true. "
+    "Prefer two_way recommendations. Do not invent an asset owner when evidence is weak. "
+    "Prioritize findings by exposure, not raw tables. "
+    "When the input is an ordinary phishing or social-engineering message, omit the "
+    "optional SOC fields or set task=phishing and use only the core JSON fields. "
+    "Valid tactic slugs: " + ", ".join(sorted(TACTICS_ALL)) + ". "
+    'Use "none" when the message, traffic, or estate record is benign or approved.'
+)
+
 
 
 @dataclass

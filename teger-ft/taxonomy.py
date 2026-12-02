@@ -41,7 +41,36 @@ TACTICS: dict[str, str] = {**TACTICS_CORE, **TACTICS_EXTENSION}
 
 SEVERITY = ("low", "medium", "high", "critical")
 # "log" is a 2026-12 addition for request/log/trace/alert-summary inputs.
-SOURCE_TYPES = ("email", "sms", "chat", "web", "url", "voice", "synthetic", "tool", "log")
+# "alert", "inventory", and "usage_log" are R5 SOC-analysis channels (vendor-neutral).
+# Official Halo phishing test does not use them.
+SOURCE_TYPES = (
+    "email", "sms", "chat", "web", "url", "voice", "synthetic", "tool", "log",
+    "alert", "inventory", "usage_log",
+)
+
+# Optional SOC-analysis slugs. Official SYSTEM_PROMPT stays on TACTICS_CORE only.
+# SYSTEM_PROMPT_EXTENDED stays on TACTICS (core + 2026 intrusion). SOC gold uses TACTICS_ALL.
+TACTICS_SOC: dict[str, str] = {
+    "unsanctioned_remote_access": "Observed or offered remote-access / RMM software that is not on the approved-tools list, or a lure that pushes the recipient to install one (AnyDesk, ScreenConnect, TeamViewer, RustDesk, and similar). Detection only; do not explain how to hide or deploy it.",
+    "coverage_gap": "A prioritized security-health finding: unmanaged device, missing agent or policy, or internet exposure that outranks routine hygiene.",
+    "unpatched_exposure": "A patch-priority finding driven by exploitability, exposure, and asset criticality — not a raw CVE dump.",
+    "unmanaged_asset": "A device or account with no recorded owner, or an owner inferred only from time-bounded evidence (neighboring hosts, recent logons). Do not invent an owner when evidence is weak.",
+    "unsanctioned_ai_usage": "Shadow or off-policy use of an AI tool, or a risky data flow (secrets, customer PII, non-public source) into an AI service.",
+}
+
+TACTICS_ALL: dict[str, str] = {**TACTICS, **TACTICS_SOC}
+
+SOC_TASKS = (
+    "phishing",
+    "detection_triage",
+    "security_health",
+    "patch_planning",
+    "asset_owner_discovery",
+    "shadow_remote_access",
+    "ai_usage",
+)
+SOC_DOORS = ("two_way", "one_way")
+SOC_SEVERITY = ("low", "medium", "high", "critical")
 
 # Extra slugs used only when a gold tactic cannot be assigned yet.
 LABELS = ("phish", "benign")
@@ -51,4 +80,4 @@ UNKNOWN_TACTIC = "unknown"
 
 
 def is_valid_tactic(slug: str) -> bool:
-    return slug in TACTICS
+    return slug in TACTICS_ALL
