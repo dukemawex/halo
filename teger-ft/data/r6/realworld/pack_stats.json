@@ -1,0 +1,186 @@
+{
+  "seed": 42,
+  "target": 180,
+  "official_input": 6,
+  "official_kept": 6,
+  "official_dropped": 0,
+  "official_near_dup": {
+    "char_cosine_threshold": 0.9,
+    "per_ref": {
+      "official_test": {
+        "n_ref": 3243,
+        "n_dropped": 0,
+        "max_cosine": 0.2098451324048586
+      },
+      "gold_test_r2": {
+        "n_ref": 132,
+        "n_dropped": 0,
+        "max_cosine": 0.17828031407748002
+      },
+      "ood_hard": {
+        "n_ref": 532,
+        "n_dropped": 0,
+        "max_cosine": 0.1957342316560284
+      },
+      "soc_agentic": {
+        "n_ref": 180,
+        "n_dropped": 0,
+        "max_cosine": 0.1634422170887554
+      },
+      "val_r1": {
+        "n_ref": 2154,
+        "n_dropped": 0,
+        "max_cosine": 0.24511013610952392
+      },
+      "val_r3": {
+        "n_ref": 1994,
+        "n_dropped": 0,
+        "max_cosine": 0.24021423254293342
+      },
+      "general_standard": {
+        "n_ref": 0,
+        "n_dropped": 0,
+        "max_cosine": 0.0
+      },
+      "general_probe": {
+        "n_ref": 0,
+        "n_dropped": 0,
+        "max_cosine": 0.0
+      },
+      "train_r3": {
+        "n_ref": 14781,
+        "n_dropped": 0,
+        "max_cosine": 0.25513985112873216
+      },
+      "r4_gold": {
+        "n_ref": 464,
+        "n_dropped": 0,
+        "max_cosine": 0.16497982759142768
+      },
+      "r5_soc_gold": {
+        "n_ref": 472,
+        "n_dropped": 0,
+        "max_cosine": 0.16975859193063003
+      },
+      "r6_gold": {
+        "n_ref": 355,
+        "n_dropped": 0,
+        "max_cosine": 0.1336730695343441
+      },
+      "train_r6": {
+        "n_ref": 5005,
+        "n_dropped": 0,
+        "max_cosine": 0.2589825301660677
+      }
+    },
+    "internal_duplicates": 0,
+    "kept": 6,
+    "dropped": 0
+  },
+  "nazario_input": 1624,
+  "nazario_after_near_dup": 1475,
+  "nazario_near_dup_dropped": 149,
+  "nazario_near_dup": {
+    "char_cosine_threshold": 0.9,
+    "per_ref": {
+      "official_test": {
+        "n_ref": 3243,
+        "n_dropped": 28,
+        "max_cosine": 0.9876606768155662
+      },
+      "gold_test_r2": {
+        "n_ref": 132,
+        "n_dropped": 0,
+        "max_cosine": 0.3815087302147696
+      },
+      "ood_hard": {
+        "n_ref": 532,
+        "n_dropped": 0,
+        "max_cosine": 0.5230677272630518
+      },
+      "soc_agentic": {
+        "n_ref": 180,
+        "n_dropped": 0,
+        "max_cosine": 0.6180820471905274
+      },
+      "val_r1": {
+        "n_ref": 2154,
+        "n_dropped": 26,
+        "max_cosine": 0.9834957270711021
+      },
+      "val_r3": {
+        "n_ref": 1994,
+        "n_dropped": 26,
+        "max_cosine": 0.9837360669074535
+      },
+      "general_standard": {
+        "n_ref": 0,
+        "n_dropped": 0,
+        "max_cosine": 0.0
+      },
+      "general_probe": {
+        "n_ref": 0,
+        "n_dropped": 0,
+        "max_cosine": 0.0
+      },
+      "train_r3": {
+        "n_ref": 14781,
+        "n_dropped": 29,
+        "max_cosine": 0.9903907932431136
+      },
+      "r4_gold": {
+        "n_ref": 464,
+        "n_dropped": 0,
+        "max_cosine": 0.4491974460890875
+      },
+      "r5_soc_gold": {
+        "n_ref": 472,
+        "n_dropped": 0,
+        "max_cosine": 0.43627970718429904
+      },
+      "r6_gold": {
+        "n_ref": 355,
+        "n_dropped": 0,
+        "max_cosine": 0.3783012236752087
+      },
+      "train_r6": {
+        "n_ref": 5005,
+        "n_dropped": 23,
+        "max_cosine": 0.9565237726954199
+      },
+      "official_quotes_kept": {
+        "n_ref": 6,
+        "n_dropped": 0,
+        "max_cosine": 0.3468232877674542
+      }
+    },
+    "internal_duplicates": 120,
+    "kept": 1475,
+    "dropped": 149
+  },
+  "nazario_sampled": 174,
+  "composition": {
+    "official_advisory_quotes": 6,
+    "nazario_cc_by_4_0": 174,
+    "total": 180,
+    "official_publishers": {
+      "Scamwatch": 6
+    },
+    "nazario_years": {
+      "2025": 50,
+      "2024": 45,
+      "2023": 40,
+      "2022": 25,
+      "2021": 14
+    },
+    "label_counts": {
+      "phish": 180
+    },
+    "channel_counts": {
+      "sms": 4,
+      "chat": 1,
+      "email": 175
+    }
+  },
+  "note": "Held-out only; never used for training. Official items are verbatim quotes from public regulator/CERT/consumer-protection pages collected with Firecrawl, with source URL and license note. Nazario top-up is CC-BY-4.0 (Nazario, J., Phishing corpus, https://monkey.org/~jose/phishing/), years 2021-2025 public mboxes, text-only and defanged. Items with char-cosine >= 0.9 vs any train (incl. ealvaradob/R3 and the R6 mix) or test split were dropped. This split is phishing-heavy; FPR is only meaningful if benign items are present."
+}

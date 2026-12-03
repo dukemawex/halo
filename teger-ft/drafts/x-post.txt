@@ -1,10 +1,12 @@
-I entered the Halo Competition (ft-hf) with Teger: a Qwen3-4B LoRA that detects phishing and social engineering — including lures aimed at AI agents — and explains the decision in JSON.
+I entered the Halo Competition (ft-hf) with Teger: a Qwen3-4B LoRA that detects phishing and social engineering — including lures aimed at AI agents and vendor-neutral SOC triage — and explains the decision in JSON.
 
-Trained with Halo 1.3.0 on 1× H100. On a frozen 3,243-example test it reaches phish F1 0.975 (zero-shot Qwen3-4B is 0.856) with a 1.0% false-positive rate on benign mail and 100% valid JSON.
+Trained with Halo 1.3.0 on 1× H100. The submitted adapter is round 6 (warm-started from R5, itself from R4 and R3). On a frozen 3,243-example official test it reaches phish F1 0.9769 [0.9707, 0.9826] (zero-shot Qwen3-4B is 0.856) with a 1.08% benign false-positive rate [0.63%, 1.56%] and 100% valid JSON.
 
-A new held-out hard test (n=532) covers modern 2023–2026 lures, African-context scams, non-English messages, and autonomous-agent intrusion logs (motivated by a public Dec 2026 report of an agent campaign). R3 still leads overall F1 (0.840 [0.809, 0.868] vs zero-shot 0.774) and does well on the log slice (F1 0.885), but benign false positives jump to 49% — especially on official-looking African and non-English bank alerts. That limitation is in the writeup.
+A held-out hard test (n=532) of modern, African-context, and non-English lures plus agent-intrusion logs had a 49% benign FPR under R3. R6 cuts that to 7.1% (R5 11.6%, R4 13.3%) and improves non-English FPR from 17.1% to 10.0%. A new 180-item real-world held-out test — 6 public Scamwatch quotes plus 174 CC-BY-4.0 Nazario emails, never used for training — scores F1 0.932 (R5 0.960; disclosed honestly).
 
-Model: https://huggingface.co/duke01/teger-qwen3-4b-phishing-lora
+General ability on a 90-item GSM8K+ARC check is 76/90, equal to R5 (R3 79, R4 77); the 25-item probe stayed 23/25. The ≥79/90 target was not recovered.
+
+Model: https://huggingface.co/duke01/teger-qwen3-4b-phishing-lora (tags r3, r4, r5, r6)
 Data: https://huggingface.co/datasets/duke01/teger-phishing-r3
 Writeup: https://huggingface.co/spaces/duke01/teger-halo-writeup
 

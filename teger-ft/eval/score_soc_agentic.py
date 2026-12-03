@@ -14,10 +14,59 @@ def _norm(s) -> str:
     return " ".join(str(s or "").strip().lower().split())
 
 
+
+VERDICT_ENUM = {
+    "malicious",
+    "false_positive",
+    "insufficient_evidence",
+    "sanctioned",
+    "needs_review",
+}
+
+# Map common free-form gold/pred strings onto the closed enum for reporting.
+_VERDICT_MAP = {
+    "malicious": "malicious",
+    "true_positive": "malicious",
+    "true positive": "malicious",
+    "actionable": "malicious",
+    "threat": "malicious",
+    "phishing": "malicious",
+    "phish": "malicious",
+    "unsanctioned": "malicious",
+    "false_positive": "false_positive",
+    "false positive": "false_positive",
+    "documented_false_positive": "false_positive",
+    "documented false positive": "false_positive",
+    "fp": "false_positive",
+    "insufficient_evidence": "insufficient_evidence",
+    "insufficient evidence": "insufficient_evidence",
+    "needs_review": "needs_review",
+    "needs review": "needs_review",
+    "sanctioned": "sanctioned",
+    "approved": "sanctioned",
+    "healthy": "sanctioned",
+    "already_patched": "sanctioned",
+    "already patched": "sanctioned",
+    "authorized": "sanctioned",
+    "excepted": "sanctioned",
+}
+
+
+def map_verdict(s) -> str:
+    n = _norm(s)
+    if n in VERDICT_ENUM:
+        return n
+    if n in _VERDICT_MAP:
+        return _VERDICT_MAP[n]
+    for key, val in _VERDICT_MAP.items():
+        if key and key in n:
+            return val
+    return ""
+
 def score(golds: list[dict], preds: list[dict]) -> dict:
     by = {str(p["id"]): p for p in preds}
     n = 0
-    task_ok = door_ok = nha_ok = verdict_ok = 0
+    task_ok = door_ok = nha_ok = verdict_ok = verdict_enum_ok = pred_enum = 0
     has_triage = 0
     missing = 0
     doors = Counter()
@@ -44,6 +93,10 @@ def score(golds: list[dict], preds: list[dict]) -> dict:
             nha_ok += 1
         if _norm(pr_tri.get("verdict")) == _norm(gt_tri.get("verdict")) and gt_tri.get("verdict"):
             verdict_ok += 1
+        if map_verdict(pr_tri.get("verdict")) and map_verdict(pr_tri.get("verdict")) == map_verdict(gt_tri.get("verdict")):
+            verdict_enum_ok += 1
+        if map_verdict(pr_tri.get("verdict")) in VERDICT_ENUM:
+            pred_enum += 1
         doors[(_norm(gt_tri.get("door")), _norm(pr_tri.get("door")))] += 1
     def rate(c):
         return (c / n) if n else 0.0
@@ -54,6 +107,9 @@ def score(golds: list[dict], preds: list[dict]) -> dict:
         "door_accuracy": rate(door_ok),
         "needs_human_approval_accuracy": rate(nha_ok),
         "verdict_exact_accuracy": rate(verdict_ok),
+        "verdict_enum_accuracy": rate(verdict_enum_ok),
+        "pred_verdict_enum_rate": rate(pred_enum),
+        "verdict_enum_correct": verdict_enum_ok,
         "has_triage_rate": rate(has_triage),
         "task_correct": task_ok,
         "door_correct": door_ok,

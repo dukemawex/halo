@@ -72,6 +72,17 @@ SOC_TASKS = (
 SOC_DOORS = ("two_way", "one_way")
 SOC_SEVERITY = ("low", "medium", "high", "critical")
 
+# Closed triage verdicts for measurability. Free-form strings still parse; R6 train
+# and SYSTEM_PROMPT_SOC prefer this enum. Official core JSON is unchanged.
+SOC_VERDICTS = (
+    "malicious",
+    "false_positive",
+    "insufficient_evidence",
+    "sanctioned",
+    "needs_review",
+)
+
+
 # Extra slugs used only when a gold tactic cannot be assigned yet.
 LABELS = ("phish", "benign")
 NONE_TACTIC = "none"

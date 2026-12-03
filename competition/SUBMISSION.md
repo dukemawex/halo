@@ -14,11 +14,11 @@
 
 We added a Halo 1.3.0 LoRA SFT run (official Qwen3-4B recipe) that post-trains Qwen3-4B-Instruct-2507 as Teger, an explainable phishing and social-engineering detector. The model returns compact JSON with a phish/benign label, tactics from a fixed taxonomy (including agent-targeted threats and optional vendor-neutral SOC slugs), and a short evidence-based explanation. Official judging still uses the original system prompt and the {label, tactics, explanation} contract.
 
-Round 3 recovered official-test and hard-gold F1 but false-alarmed on official-looking African and non-English benign alerts (ood_hard FPR 49%). Round 4, warm-started from R3 ckpt-258, cut that FPR to 13% with official F1 still inside R3's CI. Round 5, warm-started from R4 ckpt-144, keeps that FPR cut, adds six defensive SOC-analysis skills, and is the submitted default (ckpt-159). R3 and R4 stay tagged on the model repo. This is detection only; it is not an exploit or red-team generator.
+Round 3 recovered official-test and hard-gold F1 but false-alarmed on official-looking African and non-English benign alerts (ood_hard FPR 49%). Round 4, warm-started from R3 ckpt-258, cut that FPR to 13% with official F1 still inside R3's CI. Round 5, warm-started from R4 ckpt-144, added six defensive SOC-analysis skills (ckpt-159). Round 6, warm-started from R5 ckpt-159 with a lighter schedule, added general-replay and non-English/official benign gold plus a real-world held-out test, and is the submitted default (ckpt-80). Official F1 stays within R5's CI; official FPR is <= R5; general holds 76/90; non-English FPR improved. Tags r3, r4, and r5 stay on the model repo. This is detection only; it is not an exploit or red-team generator.
 
 ## Result
 
-Headline: binary phish F1 on the frozen original held-out test (n=3,243), 1× H100, greedy decoding, max_new_tokens=768, one run (repeats=1, seed 42 for the dataset build). Untuned base model 0.8563 F1, 95% bootstrap CI [0.843, 0.870]; submitted R5 adapter 0.9785 F1 [0.9724, 0.9838], benign FPR 0.0114 [0.0068, 0.0163], tactic-set micro-F1 0.7035, JSON valid rate 1.0. Same-protocol comparison: R3 F1 0.9749 [0.9686, 0.9809] FPR 0.0103; R4 F1 0.9767 [0.9708, 0.9827] FPR 0.0067. R5 official F1 is not outside R4's CI; R5 official FPR is not clearly higher (CIs overlap). gold_test_r2 (n=132) R5 F1 0.9863 [0.9677, 1.000]. ood_hard (n=532) FPR was 0.493 under R3 and is 0.116 [0.076, 0.161] under R5 (F1 0.936 [0.915, 0.955]). soc_agentic (n=180, held-out) R5 F1 0.9459, has_triage 0.989, task accuracy 0.767, vs R4 0.943 / 0.000 / 0.000. general_standard: R3 79/90, R4 77/90, R5 76/90; probe 23/25 throughout (base 24/25 on the probe, 82/90 on the 90-item check).
+Headline: binary phish F1 on the frozen original held-out test (n=3,243), 1× H100, greedy decoding, max_new_tokens=768, one run (repeats=1, seed 42 for the dataset build). Untuned base model 0.8563 F1, 95% bootstrap CI [0.843, 0.870]; submitted R6 adapter 0.9769 F1 [0.9707, 0.9826], benign FPR 0.0108 [0.0063, 0.0156], tactic-set micro-F1 0.701, JSON valid rate 1.0. Same-protocol comparison: R5 F1 0.9785 [0.9724, 0.9838] FPR 0.0114; R4 F1 0.9767 [0.9708, 0.9827] FPR 0.0067; R3 F1 0.9749 [0.9686, 0.9809] FPR 0.0103. R6 official F1 stays within R5's CI; official FPR is <= R5. gold_test_r2 (n=132, 24 benign, wide FPR CIs) R6 F1 0.9862 [0.9674, 1.000] FPR 0.083. ood_hard (n=532) FPR is 0.071 [0.040, 0.109] under R6 vs 0.116 under R5 and 0.493 under R3; non-English FPR 0.100 vs R5 0.171. soc_agentic (n=180) R6 F1 0.9364, has_triage 0.972, task accuracy 0.728, tactic micro-F1 0.633; R3 now scored (F1 0.940, no triage). general_standard: R3 79/90, R4 77/90, R5 76/90, R6 76/90 (ideal ≥79 not recovered); probe 23/25 throughout. Real-world held-out test (n=180, 6 Scamwatch quotes + 174 Nazario CC-BY-4.0 emails, phishing-only): R6 F1 0.9318, R5 0.9595.
 
 ## How to reproduce
 
@@ -26,11 +26,11 @@ Training (1× H100, Halo 1.3.0, published dataset `duke01/teger-phishing-r3`):
 
 ```bash
 # R3 (historical): modal run teger-ft/train_modal.py --phase r3
-# R5 (submitted): warm-start from R4 ckpt-144
-modal run teger-ft/train_r5_modal.py
+# R6 (submitted): warm-start from R5 ckpt-159
+modal run teger-ft/train_r6_modal.py
 ```
 
-R3 used `teger-ft/configs/sft-qwen3-4b-lora-r3.yaml` (2 epochs, lr 1e-4, ckpt-258). R4 and R5 are new warm-start runs with a fresh 1-epoch cosine (lr 5e-5, warmup 16), not literal Halo `resume_from_checkpoint`. Published adapter on `main`: `duke01/teger-qwen3-4b-phishing-lora` (R5 ckpt-159). Tags `r3` and `r4` keep the earlier checkpoints.
+R3 used `teger-ft/configs/sft-qwen3-4b-lora-r3.yaml` (2 epochs, lr 1e-4, ckpt-258). R4, R5, and R6 are new warm-start runs with a fresh cosine (not literal Halo `resume_from_checkpoint`). R6 used lr 3e-5, warmup 8, 80 steps. Published adapter on `main`: `duke01/teger-qwen3-4b-phishing-lora` (R6 ckpt-80). Tags `r3`, `r4`, and `r5` keep the earlier checkpoints.
 
 Judges should re-score from a clean checkout of this branch on the official Halo 1.3.0 image, using only public Hub artifacts (the `teger-ft/` package is an addition and is not present at the official `base_commit`):
 

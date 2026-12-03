@@ -15,18 +15,19 @@ title: "Teger: explainable Qwen3-4B LoRA detector for phishing and agent-targete
 description: >
   A LoRA adapter on Qwen/Qwen3-4B-Instruct-2507, trained with Halo 1.3.0
   (official Qwen3-4B LoRA recipe, r=64, 1x H100). The submitted default is
-  round 5 (checkpoint-159), warm-started from R4 ckpt-144, itself from R3
-  ckpt-258. It labels email, SMS, chat, URLs, tool or web output, logs, and
+  round 6 (checkpoint-80), warm-started from R5 ckpt-159, itself from R4
+  and R3. It labels email, SMS, chat, URLs, tool or web output, logs, and
   SOC-style alerts as phishing or benign, names tactics from a fixed
   taxonomy, and explains the decision in compact JSON. Official judging
   uses the original system prompt and the core JSON contract. Optional
-  vendor-neutral SOC fields are used only on SOC-style inputs. Defensive
-  detection only. On a frozen 3,243-example held-out test the R5 adapter
-  reaches phish F1 0.9785 [0.9724, 0.9838] versus 0.856 zero-shot, with a
-  1.14% benign false-positive rate and 100% valid JSON. R4 cut ood_hard
-  benign FPR from 49% (R3) to 13%; R5 holds 11.6% and adds held-out SOC
-  skills. general_standard is 76/90 (R3 79/90, R4 77/90), disclosed
-  honestly. Tags r3 and r4 keep the earlier adapters.
+  vendor-neutral SOC fields (closed verdict enum) are used only on SOC-style
+  inputs. Defensive detection only. On a frozen 3,243-example held-out test
+  the R6 adapter reaches phish F1 0.9769 [0.9707, 0.9826] versus 0.856
+  zero-shot, with a 1.08% benign false-positive rate and 100% valid JSON.
+  Official F1 stays within R5's CI; official FPR is <= R5 1.14%. ood_hard
+  FPR is 7.1% (R5 11.6%, R3 49%); non-English FPR improved from 17.1% to
+  10.0%. general_standard is 76/90 (R3 79, R4 77, R5 76), disclosed
+  honestly. Tags r3, r4, and r5 keep the earlier adapters.
 
 base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 

@@ -200,14 +200,41 @@ def load_split(dataset: str, split: str, max_samples: int | None, seed: int) -> 
             )
         return sft, rows, "phishing"
 
+    if split in {"realworld", "realworld_test", "real_world"}:
+        candidates = [
+            ROOT / "eval" / "realworld_test.jsonl",
+            ROOT / "eval" / "realworld_test.raw.jsonl",
+            ROOT / "data" / "r6" / "realworld" / "realworld_test.jsonl",
+            ROOT / "data" / "r6" / "realworld" / "realworld_test.raw.jsonl",
+        ]
+        local = next((c for c in candidates if c.exists()), None)
+        if local is None:
+            raise FileNotFoundError(f"missing realworld_test.jsonl (looked in {candidates})")
+        rows = load_jsonl(local)
+        if max_samples is not None:
+            rows = rows[:max_samples]
+        sft = []
+        for r in rows:
+            sft.append(
+                {
+                    "id": r["id"],
+                    "messages": [
+                        {"role": "system", "content": SYSTEM_PROMPT},
+                        {"role": "user", "content": f"Channel: {r.get('channel') or 'email'}\n\n{r['text'].strip()}"},
+                    ],
+                }
+            )
+        return sft, rows, "phishing"
+
     raise SystemExit(f"unknown split {split}")
+
 
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--model", required=True, help="HF model id or local path (base or PEFT adapter)")
     p.add_argument("--dataset", default=DEFAULT_DATASET, help="Public HF dataset repo")
-    p.add_argument("--split", default="test", help="test | gold_test_r2 | general | general_standard | ood_spamassassin | ood_hard | soc_agentic")
+    p.add_argument("--split", default="test", help="test | gold_test_r2 | general | general_standard | ood_spamassassin | ood_hard | soc_agentic | realworld")
     p.add_argument("--output-dir", required=True, help="Directory outside the repo checkout")
     p.add_argument("--base-model", default=None, help="Override base model for a PEFT adapter")
     p.add_argument("--max-samples", type=int, default=None)
