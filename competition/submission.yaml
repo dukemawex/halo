@@ -1,5 +1,4 @@
 # Halo Competition submission: Teger Qwen3-4B LoRA phishing detector (ft-hf).
-# final_review is false until the X post URL is filled in (writeup Space is public).
 # Flip it to true in the last push after those are live (see SUBMISSION.md).
 
 schema: 1
@@ -99,10 +98,8 @@ artifacts: []
 agents:
   - {name: "Grok Bot", model: "Grok Bot"}
 notes: >
-  final_review is left false in this commit because the required X post
-  URL is not live yet (draft only, not posted). The public writeup Space
-  is https://huggingface.co/spaces/duke01/teger-halo-writeup. After the
-  X post URL exists, set finetune.post and final_review: true, and push once. Eval repeats=1 (greedy); a 3-seed greedy loop would be
+  Public writeup Space: https://huggingface.co/spaces/duke01/teger-halo-writeup.
+  Eval repeats=1 (greedy); a 3-seed greedy loop would be
   identical, so we report bootstrap 95% CIs instead of switching to
   sampling. The public dataset excludes 10 advisory-grounded rows
   (adv-0011..adv-0020) whose source-page licence was not verified; the
