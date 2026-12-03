@@ -1,0 +1,29 @@
+# Round-6 LoRA SFT continue: official Qwen3-4B recipe shape, Halo 1.3.0.
+# Matches the InlineConfig in teger-ft/train_r6_modal.py (1 epoch, lr 3e-5,
+# warmup 8, save every 50 steps). Warm-start from the R5 adapter is done in
+# the Modal script, not in this file. No mid-train eval, no Hub push.
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+conversation_field: messages
+assistant_message_template: "<|im_start|>assistant\n"
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+per_device_train_batch_size: 4
+gradient_accumulation_steps: 4
+num_train_epochs: 1.0
+max_length: 4096
+packing: true
+learning_rate: 3.0e-5
+lr_scheduler_type: cosine
+warmup_steps: 8
+eval_strategy: "no"
+save_strategy: steps
+save_steps: 50
+save_total_limit: 3
+save_only_model: true
+logging_steps: 5
+logging_first_step: true
+report_to: none
+dataloader_num_workers: 4
+push_to_hub: false

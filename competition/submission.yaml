@@ -31,7 +31,7 @@ base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 
 run:
   command: "python teger-ft/eval/run_judge_eval.py --model duke01/teger-qwen3-4b-phishing-lora --dataset duke01/teger-phishing-r3 --split test --max-samples 32 --output-dir /tmp/teger-smoke"
-  config: "teger-ft/configs/sft-qwen3-4b-lora-r3.yaml"
+  config: "teger-ft/configs/sft-qwen3-4b-lora-r6.yaml"
   gpus: 1
   hardware: "H100"
   minutes: 25
@@ -40,19 +40,19 @@ result:
   metric: "binary phish F1 on the frozen original held-out test (n=3243)"
   unit: "F1"
   baseline: 0.8563
-  value: 0.9785
+  value: 0.9769
   repeats: 1
   seed: 42
-  conditions: "1x H100, greedy decoding (do_sample=false), max_new_tokens=768, base Qwen/Qwen3-4B-Instruct-2507; baseline is the untuned base model (zero-shot). Dataset-build seed is 42. The Halo trainer run did not set an extra RNG seed beyond the official recipe. Eval was a single greedy pass. Under greedy decode, a 3-seed loop would be identical, so repeats=1; uncertainty is reported as bootstrap 95% CIs (2000 resamples, seed 42). Submitted R5 official-test phish F1 0.9785 [0.9724, 0.9838] vs R4 0.9767 [0.9708, 0.9827] vs R3 0.9749 [0.9686, 0.9809] vs zero-shot 0.8563 [0.8427, 0.8701]. R5 official F1 is not outside R4's CI; R5 official FPR 0.0114 [0.0068, 0.0163] vs R4 0.0067 [0.0031, 0.0106] (CIs overlap, not clearly higher)."
+  conditions: "1x H100, greedy decoding (do_sample=false), max_new_tokens=768, base Qwen/Qwen3-4B-Instruct-2507; baseline is the untuned base model (zero-shot). Dataset-build seed is 42. The Halo trainer run did not set an extra RNG seed beyond the official recipe. Eval was a single greedy pass. Under greedy decode, a 3-seed loop would be identical, so repeats=1; uncertainty is reported as bootstrap 95% CIs (2000 resamples, seed 42). Submitted R6 official-test phish F1 0.9769 [0.9707, 0.9826] vs R5 0.9785 [0.9724, 0.9838] vs R4 0.9767 [0.9708, 0.9827] vs R3 0.9749 [0.9686, 0.9809] vs zero-shot 0.8563 [0.8427, 0.8701]. R6 official F1 stays within R5's CI; R6 official FPR 0.0108 [0.0063, 0.0156] vs R5 0.0114 [0.0068, 0.0163] (CIs overlap)."
   points:
-    - {label: "original test phish F1, n=3243 (R5)", baseline: 0.8563, value: 0.9785}
-    - {label: "original test benign FPR (R5)", baseline: 0.1662, value: 0.0114}
-    - {label: "original test tactic-set micro F1 (R5)", baseline: 0.1331, value: 0.7035}
+    - {label: "original test phish F1, n=3243 (R6)", baseline: 0.8563, value: 0.9769}
+    - {label: "original test benign FPR (R6)", baseline: 0.1662, value: 0.0108}
+    - {label: "original test tactic-set micro F1 (R6)", baseline: 0.1331, value: 0.7009}
     - {label: "original test JSON valid rate", baseline: 0.9963, value: 1.0}
-    - {label: "gold_test_r2 phish F1, n=132 (R5)", baseline: 0.9577, value: 0.9863}
-    - {label: "ood_hard benign FPR, n=532 (R5; R3 was 0.493)", baseline: 0.5067, value: 0.1156}
-    - {label: "soc_agentic phish F1, n=180 (R5)", baseline: 0.9427, value: 0.9459}
-    - {label: "general_standard accuracy, n=90 (R5)", baseline: 0.911, value: 0.844}
+    - {label: "gold_test_r2 phish F1, n=132 (R6)", baseline: 0.9577, value: 0.9862}
+    - {label: "ood_hard benign FPR, n=532 (R6; R3 was 0.493)", baseline: 0.5067, value: 0.0711}
+    - {label: "soc_agentic phish F1, n=180 (R6)", baseline: 0.9427, value: 0.9364}
+    - {label: "general_standard accuracy, n=90 (R6)", baseline: 0.911, value: 0.844}
     - {label: "general probe accuracy, n=25", baseline: 0.96, value: 0.92}
 
 optimization:
@@ -64,10 +64,10 @@ optimization:
 
 finetune:
   checkpoint: "duke01/teger-qwen3-4b-phishing-lora"
-  recipe: "teger-ft/configs/sft-qwen3-4b-lora-r3.yaml"
-  command: "modal run teger-ft/train_r5_modal.py"
+  recipe: "teger-ft/configs/sft-qwen3-4b-lora-r6.yaml"
+  command: "modal run teger-ft/train_r6_modal.py"
   dataset: "duke01/teger-phishing-r3"
-  dataset_code: "teger-ft/scripts/build_dataset_r5.py"
+  dataset_code: "teger-ft/scripts/build_dataset_r6.py"
   generated_with:
     - "openai: gpt-4.1-mini"
     - "openai: gpt-4o"
@@ -92,6 +92,8 @@ builds_on:
   - "ealvaradob/phishing-dataset (https://huggingface.co/datasets/ealvaradob/phishing-dataset)"
   - "darkknight25/phishing_benign_email_dataset (https://huggingface.co/datasets/darkknight25/phishing_benign_email_dataset)"
   - "databricks/databricks-dolly-15k (https://huggingface.co/datasets/databricks/databricks-dolly-15k)"
+  - "openai/gsm8k (https://huggingface.co/datasets/openai/gsm8k)"
+  - "allenai/ai2_arc (ARC-Easy, https://huggingface.co/datasets/allenai/ai2_arc)"
   - "Halo / whitehalo 1.3.0 (https://github.com/whitecircle/halo/tree/competition)"
 writeup: "https://huggingface.co/spaces/duke01/teger-halo-writeup"
 artifacts: []
@@ -108,13 +110,15 @@ notes: >
   this submission checkout (teger-ft/ is not present at official
   base_commit). A public-artifact judge-path rerun (1x H100, Halo 1.3.0) produced
   three identical n=32 greedy smokes and original-test F1 0.9749 vs
-  the volume-eval 0.9753 (delta 0.0004, inside the CI). Modal metered spend after the later ood_hard eval was $30.17
-  (billed $0.00 on partner credits). We did not use Hugging Face Jobs.
-  An eval-only ood_hard split (n=532; modern, African-context,
+  the volume-eval 0.9753 (delta 0.0004, inside the CI). We did not use
+  Hugging Face Jobs. The public dataset duke01/teger-phishing-r3 now
+  also has the R4/R5/R6 unique gold sets and the R6 training mix
+  (train_r6_sft.jsonl, 11,005 public rows of the 11,009 used in
+  training; four licence-unverified advisory IDs omitted). An
+  eval-only ood_hard split (n=532; modern, African-context,
   non-English, and autonomous-agent intrusion / log slices) is on
-  duke01/teger-phishing-r3. R3 overall F1 0.840 [0.809, 0.868] vs
-  zero-shot 0.774, but benign FPR 0.493 [0.426, 0.561]. Agent-intrusion
-  F1 is 0.885 [0.812, 0.945]. No retraining was run.
+  the same dataset. R6 ood_hard FPR is 0.071 [0.040, 0.109]; R3 was
+  0.493 [0.426, 0.561].
 limitations: >
   Weak labels on the large public corpora are imperfect; some near-duplicate
   templates have conflicting binary labels. Exact and template-key overlap
